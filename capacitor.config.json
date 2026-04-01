@@ -1,0 +1,20 @@
+{
+  "appId": "com.fintrack.app",
+  "appName": "FinTrack",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#1e3a8a"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "backgroundColor": "#1e3a8a",
+      "showSpinner": false
+    }
+  }
+}

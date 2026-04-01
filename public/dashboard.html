@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTrack — Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FinTrack" />
+</head>
+<body class="app-page">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-small">₹</div>
+      <span class="app-name">FinTrack</span>
+    </div>
+    <div class="header-right">
+      <span class="welcome-text">Hello, <strong id="header-username">User</strong></span>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- Summary Cards -->
+    <section class="summary-cards">
+      <div class="card stat-card balance">
+        <div class="stat-label">Current Balance</div>
+        <div class="stat-value" id="balance">$0.00</div>
+        <div class="stat-sub">Net position</div>
+      </div>
+      <div class="card stat-card income">
+        <div class="stat-label">Total Income</div>
+        <div class="stat-value" id="total-income">$0.00</div>
+        <div class="stat-sub">All time earnings</div>
+      </div>
+      <div class="card stat-card expense">
+        <div class="stat-label">Total Expenses</div>
+        <div class="stat-value" id="total-expenses">$0.00</div>
+        <div class="stat-sub">All time spending</div>
+      </div>
+    </section>
+
+    <div class="content-grid">
+
+      <!-- Add Transaction Form -->
+      <section class="card form-card">
+        <h2 class="section-title">Add Transaction</h2>
+        <form id="transaction-form" onsubmit="handleAddTransaction(event)">
+
+          <!-- Type Toggle -->
+          <div class="type-toggle">
+            <button type="button" class="type-btn active income-btn" id="btn-income"
+              onclick="selectType('income')">
+              ↑ Income
+            </button>
+            <button type="button" class="type-btn expense-btn" id="btn-expense"
+              onclick="selectType('expense')">
+              ↓ Expense
+            </button>
+          </div>
+          <input type="hidden" id="tx-type" value="income" />
+
+          <div class="form-group">
+            <label for="tx-amount">Amount ($)</label>
+            <input id="tx-amount" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+
+          <div class="form-group">
+            <label for="tx-category">Category</label>
+            <select id="tx-category" required>
+              <option value="" disabled selected>Select category…</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="tx-date">Date</label>
+            <input id="tx-date" type="date" required />
+          </div>
+
+          <div class="form-group">
+            <label for="tx-description">Description <span class="optional">(optional)</span></label>
+            <input id="tx-description" type="text" placeholder="Brief note about this transaction" />
+          </div>
+
+          <div id="tx-error" class="alert alert-error hidden"></div>
+          <div id="tx-success" class="alert alert-success hidden"></div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="tx-btn">
+            <span class="btn-text">Add Transaction</span>
+            <span class="btn-loader hidden">Saving…</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Transaction History -->
+      <section class="card transactions-card">
+        <div class="section-header">
+          <h2 class="section-title">Transaction History</h2>
+          <div class="filter-row">
+            <select id="filter-type" onchange="applyFilters()">
+              <option value="">All Types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+            <select id="filter-category" onchange="applyFilters()">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="tx-loading" class="loading-state">Loading transactions…</div>
+        <div id="tx-empty" class="empty-state hidden">
+          <div class="empty-icon">📋</div>
+          <p>No transactions yet.<br/>Add your first one!</p>
+        </div>
+
+        <div id="transactions-list" class="transactions-list hidden"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/api-config.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").then(() => console.log("SW registered"));
+    }
+  </script>
+</body>
+</html>

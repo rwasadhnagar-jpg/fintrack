@@ -1,0 +1,8 @@
+node_modules/
+.env
+credentials.json
+finance.db
+android/
+FinTrack.apk
+*.apk
+.DS_Store

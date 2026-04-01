@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTrack — Admin</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FinTrack" />
+</head>
+<body class="app-page">
+
+  <!-- Header -->
+  <header class="app-header admin-header">
+    <div class="header-left">
+      <div class="logo-small">₹</div>
+      <span class="app-name">FinTrack</span>
+      <span class="admin-badge">Admin</span>
+    </div>
+    <div class="header-right">
+      <span class="welcome-text">Hello, <strong id="header-username">Admin</strong></span>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ── Stats Row ───────────────────────────────────────────────────────── -->
+    <section class="summary-cards" id="stats-row">
+      <div class="card stat-card balance">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value" id="stat-users">0</div>
+        <div class="stat-sub">Registered accounts</div>
+      </div>
+      <div class="card stat-card transactions">
+        <div class="stat-label">Total Transactions</div>
+        <div class="stat-value" id="stat-transactions">0</div>
+        <div class="stat-sub">Across all accounts</div>
+      </div>
+      <div class="card stat-card income">
+        <div class="stat-label">Platform Income</div>
+        <div class="stat-value" id="stat-income">$0.00</div>
+        <div class="stat-sub">All users combined</div>
+      </div>
+      <div class="card stat-card expense">
+        <div class="stat-label">Platform Expenses</div>
+        <div class="stat-value" id="stat-expenses">$0.00</div>
+        <div class="stat-sub">All users combined</div>
+      </div>
+    </section>
+
+    <!-- ── Tabs ────────────────────────────────────────────────────────────── -->
+    <div class="admin-tabs">
+      <button class="admin-tab-btn active" onclick="switchTab('transactions')" id="tab-btn-transactions">
+        All Transactions
+      </button>
+      <button class="admin-tab-btn" onclick="switchTab('users')" id="tab-btn-users">
+        All Users
+      </button>
+    </div>
+
+    <!-- ── Tab: All Transactions ───────────────────────────────────────────── -->
+    <section class="card" id="tab-transactions">
+      <div class="section-header">
+        <h2 class="section-title">Transaction History</h2>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;">
+          <select id="tx-user-filter" onchange="loadAllTransactions()">
+            <option value="">All Users</option>
+          </select>
+          <select id="tx-type-filter" onchange="loadAllTransactions()">
+            <option value="">All Types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Summary strip -->
+      <div class="tx-summary-strip" id="tx-summary-strip">
+        <span class="strip-item">Transactions: <strong id="strip-count">—</strong></span>
+        <span class="strip-sep">|</span>
+        <span class="strip-item income-text">Income: <strong id="strip-income">—</strong></span>
+        <span class="strip-sep">|</span>
+        <span class="strip-item expense-text">Expenses: <strong id="strip-expenses">—</strong></span>
+        <span class="strip-sep">|</span>
+        <span class="strip-item">Balance: <strong id="strip-balance">—</strong></span>
+      </div>
+
+      <div id="all-tx-loading" class="loading-state">Loading transactions…</div>
+      <div id="all-tx-empty" class="empty-state hidden">
+        <div class="empty-icon">📋</div>
+        <p>No transactions found.</p>
+      </div>
+      <div id="all-tx-list" class="transactions-list hidden"></div>
+    </section>
+
+    <!-- ── Tab: All Users ─────────────────────────────────────────────────── -->
+    <section class="card hidden" id="tab-users">
+      <div class="section-header">
+        <h2 class="section-title">All Users</h2>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;">
+          <input id="user-search" type="text" class="search-input"
+            placeholder="Search by username or email…" oninput="filterUsers()" />
+          <button class="btn btn-primary btn-sm" onclick="openAddUserModal()">+ Add User</button>
+        </div>
+      </div>
+
+      <div id="users-loading" class="loading-state">Loading users…</div>
+      <div id="users-empty" class="empty-state hidden">
+        <div class="empty-icon">👥</div>
+        <p>No users registered yet.</p>
+      </div>
+
+      <div id="users-table-wrapper" class="table-wrapper hidden">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Balance</th>
+              <th>Income</th>
+              <th>Expenses</th>
+              <th>Transactions</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── User Transactions Modal ─────────────────────────────────────────── -->
+  <div id="user-modal" class="modal-overlay hidden" onclick="closeModalOnOverlay(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modal-username">Transactions</h2>
+          <p class="modal-sub"  id="modal-email"></p>
+        </div>
+        <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+      </div>
+      <div class="modal-stats">
+        <div class="mini-stat balance">
+          <span class="mini-label">Balance</span>
+          <span class="mini-value" id="modal-balance">$0.00</span>
+        </div>
+        <div class="mini-stat income">
+          <span class="mini-label">Income</span>
+          <span class="mini-value" id="modal-income">$0.00</span>
+        </div>
+        <div class="mini-stat expense">
+          <span class="mini-label">Expenses</span>
+          <span class="mini-value" id="modal-expenses">$0.00</span>
+        </div>
+      </div>
+      <div id="modal-loading" class="loading-state">Loading…</div>
+      <div id="modal-empty" class="empty-state hidden">
+        <div class="empty-icon">📋</div>
+        <p>No transactions yet.</p>
+      </div>
+      <div id="modal-transactions" class="transactions-list hidden"></div>
+    </div>
+  </div>
+
+  <!-- ── Add User Modal ──────────────────────────────────────────────────── -->
+  <div id="add-user-modal" class="modal-overlay hidden" onclick="closeAddUserModalOnOverlay(event)">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Add New User</h2>
+          <p class="modal-sub">Create a user account directly</p>
+        </div>
+        <button class="modal-close" onclick="closeAddUserModal()">&#x2715;</button>
+      </div>
+      <form id="add-user-form" onsubmit="handleAddUser(event)" style="padding:1.5rem;">
+        <div class="form-group">
+          <label for="new-username">Username</label>
+          <input id="new-username" type="text" placeholder="Min. 3 characters" required />
+        </div>
+        <div class="form-group">
+          <label for="new-email">Email</label>
+          <input id="new-email" type="email" placeholder="user@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="new-password">Password</label>
+          <input id="new-password" type="password" placeholder="Min. 6 characters" required />
+        </div>
+        <div id="add-user-error"   class="alert alert-error   hidden"></div>
+        <div id="add-user-success" class="alert alert-success hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="add-user-btn">
+          <span class="btn-text">Create User</span>
+          <span class="btn-loader hidden">Creating…</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Remark Modal ────────────────────────────────────────────────────── -->
+  <div id="remark-modal" class="modal-overlay hidden" onclick="closeRemarkModalOnOverlay(event)">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Admin Remark</h2>
+          <p class="modal-sub" id="remark-tx-info"></p>
+        </div>
+        <button class="modal-close" onclick="closeRemarkModal()">&#x2715;</button>
+      </div>
+      <div style="padding:1.5rem;">
+        <div class="form-group">
+          <label for="remark-text">Remark</label>
+          <textarea id="remark-text" rows="4"
+            placeholder="Add a note or remark on this transaction…"
+            style="width:100%;resize:vertical;padding:.625rem .875rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:.9rem;font-family:inherit;outline:none;"
+            onfocus="this.style.borderColor='var(--primary)'"
+            onblur="this.style.borderColor='var(--border)'"></textarea>
+        </div>
+        <div id="remark-error"   class="alert alert-error   hidden"></div>
+        <div id="remark-success" class="alert alert-success hidden"></div>
+        <button class="btn btn-primary btn-full" id="remark-save-btn" onclick="saveRemark()">
+          <span class="btn-text">Save Remark</span>
+          <span class="btn-loader hidden">Saving…</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+  <script src="/js/api-config.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").then(() => console.log("SW registered"));
+    }
+  </script>
+</body>
+</html>

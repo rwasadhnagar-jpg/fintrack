@@ -1,3 +1,37 @@
+// ── Change Password ───────────────────────────────────────────────────────────
+function openChangePw() {
+  document.getElementById('cp-current').value = '';
+  document.getElementById('cp-new').value = '';
+  document.getElementById('cp-confirm').value = '';
+  document.getElementById('cp-error').classList.add('hidden');
+  document.getElementById('cp-success').classList.add('hidden');
+  document.getElementById('changepw-modal').classList.remove('hidden');
+}
+function closeChangePw() {
+  document.getElementById('changepw-modal').classList.add('hidden');
+}
+async function submitChangePw() {
+  const current = document.getElementById('cp-current').value.trim();
+  const newPw   = document.getElementById('cp-new').value.trim();
+  const confirm = document.getElementById('cp-confirm').value.trim();
+  const errEl   = document.getElementById('cp-error');
+  const okEl    = document.getElementById('cp-success');
+  errEl.classList.add('hidden');
+  okEl.classList.add('hidden');
+  if (!current || !newPw || !confirm) { errEl.textContent = 'All fields are required.'; errEl.classList.remove('hidden'); return; }
+  if (newPw !== confirm) { errEl.textContent = 'New passwords do not match.'; errEl.classList.remove('hidden'); return; }
+  if (newPw.length < 6)  { errEl.textContent = 'New password must be at least 6 characters.'; errEl.classList.remove('hidden'); return; }
+  const base = window.API_BASE || '';
+  const res  = await fetch(`${base}/api/auth/change-password`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('ft_token')}` },
+    body: JSON.stringify({ currentPassword: current, newPassword: newPw })
+  });
+  const data = await res.json();
+  if (!res.ok) { errEl.textContent = data.error || 'Failed to change password.'; errEl.classList.remove('hidden'); }
+  else { okEl.textContent = 'Password changed successfully!'; okEl.classList.remove('hidden'); setTimeout(closeChangePw, 1500); }
+}
+
 // ── Auth Guard ────────────────────────────────────────────────────────────────
 const token = localStorage.getItem('ft_token');
 const user  = JSON.parse(localStorage.getItem('ft_user') || 'null');

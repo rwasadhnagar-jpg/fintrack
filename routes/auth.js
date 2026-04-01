@@ -83,6 +83,28 @@ router.post('/login', (req, res) => {
   }
 });
 
+// ── PUT /api/auth/change-password ────────────────────────────────────────────
+router.put('/change-password', authenticateToken, (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  const db = getDb();
+
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ error: 'Current and new password are required' });
+  }
+  if (newPassword.length < 6) {
+    return res.status(400).json({ error: 'New password must be at least 6 characters' });
+  }
+
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
+  if (!user || !bcrypt.compareSync(currentPassword, user.password)) {
+    return res.status(401).json({ error: 'Current password is incorrect' });
+  }
+
+  const hash = bcrypt.hashSync(newPassword, 10);
+  db.prepare('UPDATE users SET password = ? WHERE id = ?').run(hash, req.user.id);
+  res.json({ message: 'Password changed successfully' });
+});
+
 // ── GET /api/auth/me ──────────────────────────────────────────────────────────
 router.get('/me', authenticateToken, (req, res) => {
   const db   = getDb();
